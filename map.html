@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خريطة دكتور عقار</title>
+
+  <link
+    href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
+    rel="stylesheet"
+  >
+
+  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Tahoma, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      background: #e8e8e8;
+    }
+
+    .top-panel {
+      position: absolute;
+      z-index: 5;
+      top: 18px;
+      right: 18px;
+      width: min(390px, calc(100% - 36px));
+    }
+
+    .brand {
+      background: #123c2c;
+      color: white;
+      padding: 15px 18px;
+      border-radius: 13px 13px 0 0;
+      font-size: 19px;
+      font-weight: bold;
+      letter-spacing: .3px;
+    }
+
+    .search-box {
+      background: white;
+      padding: 12px;
+      box-shadow: 0 5px 20px #0002;
+      border-radius: 0 0 13px 13px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #searchInput {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: #26744e;
+    }
+
+    #clearButton {
+      border: 0;
+      background: #eee;
+      border-radius: 8px;
+      padding: 0 13px;
+      cursor: pointer;
+    }
+
+    #results {
+      display: none;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 8px;
+      border-top: 1px solid #eee;
+    }
+
+    .result-item {
+      display: block;
+      width: 100%;
+      text-align: right;
+      background: white;
+      border: 0;
+      border-bottom: 1px solid #eee;
+      padding: 12px 8px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #222;
+    }
+
+    .result-item:hover {
+      background: #f0f6f2;
+    }
+
+    .result-item small {
+      display: block;
+      color: #777;
+      margin-top: 5px;
+    }
+
+    #status {
+      font-size: 12px;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    .map-actions {
+      position: absolute;
+      z-index: 5;
+      bottom: 35px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .map-actions button {
+      border: 0;
+      background: #123c2c;
+      color: white;
+      padding: 12px 17px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      box-shadow: 0 3px 10px #0003;
+    }
+
+    .map-actions button.active {
+      background: #b58b42;
+    }
+
+    .map-credit {
+      position: absolute;
+      z-index: 4;
+      bottom: 4px;
+      left: 7px;
+      background: #ffffffd9;
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #333;
+      direction: ltr;
+    }
+
+    @media (max-width: 600px) {
+      .top-panel {
+        top: 10px;
+        right: 10px;
+        width: calc(100% - 20px);
+      }
+
+      .map-actions {
+        right: 10px;
+        bottom: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="top-panel">
+
+  <div class="brand">
+    Dr.Aqar | دكتور عقار
+  </div>
+
+  <div class="search-box">
+
+    <div class="search-row">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="ابحث عن حي أو شارع في الموصل..."
+        autocomplete="off"
+      >
+
+      <button id="clearButton" type="button">✕</button>
+    </div>
+
+    <div id="status">
+      ابحث عن المنطقة التي تريدها داخل الموصل
+    </div>
+
+    <div id="results"></div>
+
+  </div>
+</div>
+
+<div class="map-actions">
+  <button id="threeDButton" type="button">
+    المباني 3D
+  </button>
+
+  <button id="resetButton" type="button">
+    العودة إلى الموصل
+  </button>
+</div>
+
+<div class="map-credit">
+  © OpenFreeMap | © OpenStreetMap contributors
+</div>
+
+<script>
+
+  // حدود منطقة الموصل التقريبية
+  const MOSUL_BOUNDS = [
+    [42.95, 36.20],
+    [43.30, 36.48]
+  ];
+
+  const MOSUL_CENTER = [43.12, 36.34];
+
+  // إنشاء الخريطة
+  const map = new maplibregl.Map({
+    container: 'map',
+
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+
+    center: MOSUL_CENTER,
+
+    zoom: 12.5,
+
+    minZoom: 10,
+
+    maxZoom: 19,
+
+    maxBounds: MOSUL_BOUNDS,
+
+    pitch: 45,
+
+    bearing: -12,
+
+    maxPitch: 65,
+
+    renderWorldCopies: false
+  });
+
+  map.addControl(
+    new maplibregl.NavigationControl({
+      visualizePitch: true
+    }),
+    'bottom-left'
+  );
+
+  map.addControl(
+    new maplibregl.FullscreenControl(),
+    'bottom-left'
+  );
+
+  // إضافة المباني ثلاثية الأبعاد
+  map.on('load', () => {
+
+    map.addSource('openfreemap-3d', {
+      type: 'vector',
+      url: 'https://tiles.openfreemap.org/planet'
+    });
+
+    const layers = map.getStyle().layers;
+
+    let labelLayerId;
+
+    for (const layer of layers) {
+      if (
+        layer.type === 'symbol' &&
+        layer.layout &&
+        layer.layout['text-field']
+      ) {
+        labelLayerId = layer.id;
+        break;
+      }
+    }
+
+    const buildingLayer = {
+      id: 'mosul-3d-buildings',
+
+      source: 'openfreemap-3d',
+
+      'source-layer': 'building',
+
+      type: 'fill-extrusion',
+
+      minzoom: 15,
+
+      filter: [
+        '!=',
+        ['get', 'hide_3d'],
+        true
+      ],
+
+      paint: {
+
+        'fill-extrusion-color': '#b9b9b4',
+
+        'fill-extrusion-opacity': 0.88,
+
+        'fill-extrusion-height': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          15, 0,
+          16, ['coalesce', ['get', 'render_height'], 6]
+        ],
+
+        'fill-extrusion-base': [
+          'coalesce',
+          ['get', 'render_min_height'],
+          0
+        ]
+      }
+    };
+
+    if (labelLayerId) {
+      map.addLayer(buildingLayer, labelLayerId);
+    } else {
+      map.addLayer(buildingLayer);
+    }
+
+  });
+
+  // زر تشغيل وإيقاف وضع 3D
+  let threeDEnabled = true;
+
+  const threeDButton =
+    document.getElementById('threeDButton');
+
+  threeDButton.addEventListener('click', () => {
+
+    threeDEnabled = !threeDEnabled;
+
+    if (threeDEnabled) {
+
+      map.easeTo({
+        pitch: 58,
+        zoom: Math.max(map.getZoom(), 15.2),
+        duration: 900
+      });
+
+      threeDButton.classList.add('active');
+
+    } else {
+
+      map.easeTo({
+        pitch: 0,
+        duration: 900
+      });
+
+      threeDButton.classList.remove('active');
+    }
+
+  });
+
+  // العودة إلى الموصل
+  document.getElementById('resetButton')
+    .addEventListener('click', () => {
+
+      map.flyTo({
+        center: MOSUL_CENTER,
+        zoom: 12.5,
+        pitch: 45,
+        bearing: -12,
+        duration: 1400
+      });
+
+    });
+
+  // محرك البحث Photon
+  const searchInput =
+    document.getElementById('searchInput');
+
+  const resultsBox =
+    document.getElementById('results');
+
+  const statusBox =
+    document.getElementById('status');
+
+  let searchTimer;
+
+  let activeMarker = null;
+
+  let requestController = null;
+
+  function getPlaceDescription(properties) {
+
+    return [
+      properties.district,
+      properties.city,
+      properties.state,
+      properties.country
+    ].filter(Boolean).join('، ');
+  }
+
+  function showResults(features) {
+
+    resultsBox.innerHTML = '';
+
+    if (!features.length) {
+      resultsBox.style.display = 'block';
+      statusBox.textContent = 'ما حصلنا نتائج مطابقة.';
+      return;
+    }
+
+    resultsBox.style.display = 'block';
+
+    statusBox.textContent =
+      `تم العثور على ${features.length} نتائج`;
+
+    features.forEach(feature => {
+
+      const properties = feature.properties || {};
+
+      const name =
+        properties.name ||
+        properties.street ||
+        'مكان بدون اسم';
+
+      const description =
+        getPlaceDescription(properties);
+
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'result-item';
+
+      const title = document.createElement('strong');
+      title.textContent = name;
+
+      const subtitle = document.createElement('small');
+      subtitle.textContent = description;
+
+      button.appendChild(title);
+      button.appendChild(subtitle);
+
+      button.addEventListener('click', () => {
+
+        const coordinates =
+          feature.geometry.coordinates;
+
+        if (activeMarker) {
+          activeMarker.remove();
+        }
+
+        activeMarker = new maplibregl.Marker({
+          color: '#b58b42'
+        })
+          .setLngLat(coordinates)
+          .addTo(map);
+
+        map.flyTo({
+          center: coordinates,
+          zoom: 16,
+          pitch: 55,
+          duration: 1300
+        });
+
+        searchInput.value = name;
+
+        resultsBox.style.display = 'none';
+
+        statusBox.textContent =
+          'تم تحديد الموقع على الخريطة';
+
+      });
+
+      resultsBox.appendChild(button);
+
+    });
+
+  }
+
+  async function searchPlaces(query) {
+
+    if (requestController) {
+      requestController.abort();
+    }
+
+    requestController = new AbortController();
+
+    const params = new URLSearchParams({
+      q: query,
+      lang: 'ar',
+      countrycode: 'IQ',
+      limit: '6',
+      bbox: '42.95,36.20,43.30,36.48',
+      lat: '36.34',
+      lon: '43.12',
+      zoom: '12'
+    });
+
+    const url =
+      'https://photon.komoot.io/api/?' + params;
+
+    statusBox.textContent = 'جاري البحث...';
+
+    try {
+
+      const response = await fetch(url, {
+        signal: requestController.signal
+      });
+
+      if (!response.ok) {
+        throw new Error('Search service unavailable');
+      }
+
+      const data = await response.json();
+
+      showResults(data.features || []);
+
+    } catch (error) {
+
+      if (error.name === 'AbortError') {
+        return;
+      }
+
+      statusBox.textContent =
+        'تعذر الاتصال بخدمة البحث. حاول مرة ثانية.';
+
+      resultsBox.style.display = 'none';
+
+    }
+
+  }
+
+  searchInput.addEventListener('input', () => {
+
+    clearTimeout(searchTimer);
+
+    const query = searchInput.value.trim();
+
+    if (query.length < 2) {
+
+      resultsBox.style.display = 'none';
+
+      statusBox.textContent =
+        'اكتب اسم حي أو شارع للبحث';
+
+      return;
+    }
+
+    // تقليل الطلبات المرسلة إلى محرك البحث
+    searchTimer = setTimeout(() => {
+      searchPlaces(query);
+    }, 1000);
+
+  });
+
+  searchInput.addEventListener('keydown', event => {
+
+    if (event.key === 'Enter') {
+
+      const firstResult =
+        resultsBox.querySelector('.result-item');
+
+      if (firstResult) {
+        firstResult.click();
+      }
+    }
+
+    if (event.key === 'Escape') {
+      resultsBox.style.display = 'none';
+    }
+
+  });
+
+  document.getElementById('clearButton')
+    .addEventListener('click', () => {
+
+      searchInput.value = '';
+
+      resultsBox.style.display = 'none';
+
+      statusBox.textContent =
+        'ابحث عن منطقة داخل الموصل';
+
+      searchInput.focus();
+
+    });
+
+  document.addEventListener('click', event => {
+
+    if (
+      !event.target.closest('.top-panel')
+    ) {
+      resultsBox.style.display = 'none';
+    }
+
+  });
+
+</script>
+
+</body>
+</html>

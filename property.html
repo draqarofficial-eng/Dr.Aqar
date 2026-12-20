@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة | دكتور عقار - Dr.Aqar</title>
+    <meta name="theme-color" content="#09251D">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #1f2933;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .topbar {
+            background: #09251D;
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .topbar-title h1 {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .topbar-title span {
+            font-size: 12px;
+            color: #cbd5d1;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #09251D;
+            color: #ffffff;
+        }
+
+        .btn-light {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2933;
+        }
+
+        .btn-toggle {
+            background: #e6f4ea;
+            color: #164B38;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 14px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(9, 37, 29, 0.06);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #09251D;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #edf2ee;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #10372A;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #164B38;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .upload-box,
+        .map-picker-box {
+            border: 2px dashed #c7d4cc;
+            border-radius: 12px;
+            padding: 14px;
+            background: #f8faf9;
+            display: grid;
+            gap: 10px;
+        }
+
+        .map-picker-box {
+            border-style: solid;
+            border-color: #d7e2db;
+        }
+
+        #admin-map {
+            width: 100%;
+            height: 280px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            z-index: 1;
+        }
+
+        .coords-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .coords-row .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .upload-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .upload-btn {
+            background: #164B38;
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .upload-btn:hover {
+            opacity: 0.92;
+        }
+
+        #image-file {
+            display: none;
+        }
+
+        .image-preview-wrap {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .image-preview-wrap.visible {
+            display: flex;
+        }
+
+        .image-preview {
+            width: 150px;
+            height: 105px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #e5ebe7;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .settings-row .form-group {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .status-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .status-box a {
+            color: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .status-box.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-box.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .property-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .property-item {
+            border: 1px solid #e5ebe7;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .property-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .property-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #e5ebe7;
+            flex-shrink: 0;
+        }
+
+        .property-thumb.placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 11px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .property-info {
+            display: grid;
+            gap: 4px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .property-info h3 {
+            font-size: 16px;
+            color: #09251D;
+        }
+
+        .meta {
+            font-size: 13px;
+            color: #4b5563;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-visible {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-hidden {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 24px 12px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #f3f6f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #09251D;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">جاري التحقق من صلاحية الدخول...</div>
+
+    <header class="topbar">
+        <div class="topbar-title">
+            <h1>لوحة إدارة دكتور عقار</h1>
+            <span id="admin-email">...</span>
+        </div>
+        <div class="topbar-actions">
+            <a href="map.html" class="btn btn-light">الخريطة</a>
+            <a href="index.html" class="btn btn-light">عرض الموقع</a>
+            <button type="button" id="logout-btn" class="btn btn-light">تسجيل الخروج</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- إعدادات التواصل -->
+        <section class="card">
+            <h2>إعدادات التواصل (واتساب)</h2>
+            <form id="settings-form" class="settings-row">
+                <div class="form-group">
+                    <label for="whatsapp-input">رقم واتساب المكتب (مع مفتاح العراق 964)</label>
+                    <input type="text" id="whatsapp-input" placeholder="مثال: 9647701234567">
+                </div>
+                <button type="submit" class="btn btn-primary" id="save-settings-btn">حفظ الرقم</button>
+            </form>
+            <div id="settings-status" class="status-box"></div>
+        </section>
+
+        <!-- إضافة / تعديل عقار -->
+        <section class="card">
+            <h2 id="form-heading">إضافة عقار جديد</h2>
+            <form id="property-form">
+                <input type="hidden" id="property-id">
+                <input type="hidden" id="image-delete-url">
+
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="title">عنوان العقار *</label>
+                        <input type="text" id="title" required placeholder="مثال: بيت حديث 200 متر في حي الزهور">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purpose">الغرض *</label>
+                        <select id="purpose" required>
+                            <option value="sale">للبيع</option>
+                            <option value="rent">للإيجار</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">نوع العقار *</label>
+                        <select id="type" required>
+                            <option value="house">بيت</option>
+                            <option value="apartment">شقة</option>
+                            <option value="land">أرض</option>
+                            <option value="shop">محل</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="area">المنطقة في الموصل *</label>
+                        <input type="text" id="area" required placeholder="مثال: حي الزهور / المثنى / الشرطة">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">السعر (دينار عراقي)</label>
+                        <input type="number" id="price" min="0" placeholder="اتركه فارغاً للسعر عند التواصل">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size">المساحة (م²)</label>
+                        <input type="number" id="size" min="0" placeholder="مثال: 200">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rooms">عدد الغرف</label>
+                        <input type="number" id="rooms" min="0" placeholder="مثال: 4">
+                    </div>
+
+                    <div class="form-group full">
+                        <label>صورة العقار (اختياري)</label>
+                        <div class="upload-box">
+                            <div class="upload-controls">
+                                <label for="image-file" class="upload-btn">📷 اختيار صورة من الجهاز</label>
+                                <input type="file" id="image-file" accept="image/*">
+                                <button type="button" class="btn btn-secondary" id="clear-image-btn" style="display:none;">إزالة الصورة</button>
+                                <span id="image-file-name" class="helper-text">لم يتم اختيار صورة جديدة</span>
+                            </div>
+
+                            <div id="image-preview-wrap" class="image-preview-wrap">
+                                <img id="image-preview" class="image-preview" alt="معاينة صورة العقار">
+                                <span class="helper-text">سيتم رفع الصورة تلقائياً عند حفظ العقار.</span>
+                            </div>
+
+                            <input type="url" id="image" placeholder="أو الصق رابط صورة مباشرة https://...">
+                        </div>
+                    </div>
+
+                    <!-- تحديد الموقع على الخريطة -->
+                    <div class="form-group full">
+                        <label>موقع العقار على الخريطة (اختياري)</label>
+                        <div class="map-picker-box">
+                            <span class="helper-text">اضغط على أي مكان داخل خريطة الموصل لوضع الدبوس (أو اسحبه لتعديل الموقع).</span>
+                            <div id="admin-map"></div>
+                            <div class="coords-row">
+                                <div class="form-group">
+                                    <label for="lat">خط العرض (lat)</label>
+                                    <input type="text" id="lat" readonly placeholder="اضغط على الخريطة">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lng">خط الطول (lng)</label>
+                                    <input type="text" id="lng" readonly placeholder="اضغط على الخريطة">
+                                </div>
+                                <button type="button" class="btn btn-secondary" id="clear-location-btn">مسح الموقع</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="description">تفاصيل إضافية (اختياري)</label>
+                        <textarea id="description" placeholder="اكتب أي مواصفات إضافية للعقار..."></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="hidden">
+                            إخفاء العقار مؤقتاً عن الزوار
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="save-property-btn">حفظ العقار</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display:none;">إلغاء التعديل</button>
+                </div>
+
+                <div id="property-status" class="status-box"></div>
+            </form>
+        </section>
+
+        <!-- قائمة العقارات -->
+        <section class="card">
+            <h2>العقارات المسجّلة (<span id="properties-count">0</span>)</h2>
+            <div id="list-status" class="status-box"></div>
+            <div id="admin-property-list" class="property-list">
+                <div class="empty">جاري تحميل العقارات...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script type="module">
+        import { auth, db } from "./js/firebase-config.js";
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        import {
+            collection,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+        // الصق مفتاح ImgBB هنا بدلاً من النص الموجود بين علامتي التنصيص
+        const IMGBB_API_KEY = "8a297a199b34928cf5b69d8d1b8cc3f1";
+        const MOSUL_CENTER = [36.335, 43.1189];
+
+        const propertyTypes = {
+            house: "بيت",
+            apartment: "شقة",
+            land: "أرض",
+            shop: "محل"
+        };
+
+        const loadingScreen = document.getElementById("loading-screen");
+        const adminEmailEl = document.getElementById("admin-email");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const settingsForm = document.getElementById("settings-form");
+        const whatsappInput = document.getElementById("whatsapp-input");
+        const saveSettingsBtn = document.getElementById("save-settings-btn");
+        const settingsStatus = document.getElementById("settings-status");
+
+        const propertyForm = document.getElementById("property-form");
+        const formHeading = document.getElementById("form-heading");
+        const propertyIdInput = document.getElementById("property-id");
+        const imageDeleteUrlInput = document.getElementById("image-delete-url");
+        const titleInput = document.getElementById("title");
+        const purposeInput = document.getElementById("purpose");
+        const typeInput = document.getElementById("type");
+        const areaInput = document.getElementById("area");
+        const priceInput = document.getElementById("price");
+        const sizeInput = document.getElementById("size");
+        const roomsInput = document.getElementById("rooms");
+        const imageInput = document.getElementById("image");
+        const imageFileInput = document.getElementById("image-file");
+        const imageFileName = document.getElementById("image-file-name");
+        const imagePreviewWrap = document.getElementById("image-preview-wrap");
+        const imagePreview = document.getElementById("image-preview");
+        const clearImageBtn = document.getElementById("clear-image-btn");
+        const latInput = document.getElementById("lat");
+        const lngInput = document.getElementById("lng");
+        const clearLocationBtn = document.getElementById("clear-location-btn");
+        const descriptionInput = document.getElementById("description");
+        const hiddenInput = document.getElementById("hidden");
+        const savePropertyBtn = document.getElementById("save-property-btn");
+        const cancelEditBtn = document.getElementById("cancel-edit-btn");
+        const propertyStatus = document.getElementById("property-status");
+
+        const listStatus = document.getElementById("list-status");
+        const listContainer = document.getElementById("admin-property-list");
+        const countEl = document.getElementById("properties-count");
+
+        let allProperties = [];
+        let selectedPreviewUrl = "";
+        let adminMap = null;
+        let locationMarker = null;
+
+        function initAdminMap() {
+            if (adminMap) {
+                setTimeout(() => adminMap.invalidateSize(), 150);
+                return;
+            }
+
+            adminMap = L.map("admin-map").setView(MOSUL_CENTER, 12);
+
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(adminMap);
+
+            adminMap.on("click", event => {
+                setLocationMarker(event.latlng.lat, event.latlng.lng, false);
+            });
+        }
+
+        function setLocationMarker(lat, lng, centerMap = true) {
+            const latNum = Number(lat);
+            const lngNum = Number(lng);
+            if (!Number.isFinite(latNum) || !Number.isFinite(lngNum) || (latNum === 0 && lngNum === 0)) {
+                return;
+            }
+
+            latInput.value = latNum.toFixed(6);
+            lngInput.value = lngNum.toFixed(6);
+
+            if (!adminMap) initAdminMap();
+
+            if (locationMarker) {
+                locationMarker.setLatLng([latNum, lngNum]);
+            } else {
+                locationMarker = L.marker([latNum, lngNum], { draggable: true }).addTo(adminMap);
+                locationMarker.on("dragend", () => {
+                    const pos = locationMarker.getLatLng();
+                    latInput.value = pos.lat.toFixed(6);
+                    lngInput.value = pos.lng.toFixed(6);
+                });
+            }
+
+            if (centerMap) {
+                adminMap.setView([latNum, lngNum], 15);
+            }
+        }
+
+        function clearLocationSelection() {
+            latInput.value = "";
+            lngInput.value = "";
+            if (locationMarker && adminMap) {
+                adminMap.removeLayer(locationMarker);
+                locationMarker = null;
+            }
+            if (adminMap) {
+                adminMap.setView(MOSUL_CENTER, 12);
+            }
+        }
+
+        clearLocationBtn.addEventListener("click", clearLocationSelection);
+
+        function showStatus(el, text, type, autoHide = true) {
+            el.textContent = text;
+            el.className = `status-box ${type}`;
+            if (autoHide) {
+                setTimeout(() => {
+                    el.className = "status-box";
+                }, 4500);
+            }
+        }
+
+        function formatPrice(price) {
+            if (price === undefined || price === null || price === "") {
+                return "السعر عند التواصل";
+            }
+            return `${Number(price).toLocaleString("en-US")} د.ع`;
+        }
+
+        function revokeSelectedPreview() {
+            if (selectedPreviewUrl) {
+                URL.revokeObjectURL(selectedPreviewUrl);
+                selectedPreviewUrl = "";
+            }
+        }
+
+        function updateImagePreview(src) {
+            if (src) {
+                imagePreview.src = src;
+                imagePreviewWrap.classList.add("visible");
+                clearImageBtn.style.display = "inline-flex";
+            } else {
+                imagePreview.removeAttribute("src");
+                imagePreviewWrap.classList.remove("visible");
+                clearImageBtn.style.display = "none";
+            }
+        }
+
+        function clearImageSelection() {
+            revokeSelectedPreview();
+            imageFileInput.value = "";
+            imageInput.value = "";
+            imageDeleteUrlInput.value = "";
+            imageFileName.textContent = "لم يتم اختيار صورة جديدة";
+            updateImagePreview("");
+        }
+
+        function resetPropertyForm() {
+            propertyForm.reset();
+            propertyIdInput.value = "";
+            clearImageSelection();
+            clearLocationSelection();
+            formHeading.textContent = "إضافة عقار جديد";
+            savePropertyBtn.textContent = "حفظ العقار";
+            cancelEditBtn.style.display = "none";
+        }
+
+        function fillFormForEdit(item) {
+            revokeSelectedPreview();
+            imageFileInput.value = "";
+            imageFileName.textContent = "لم يتم اختيار صورة جديدة";
+
+            propertyIdInput.value = item.id;
+            titleInput.value = item.title || "";
+            purposeInput.value = item.purpose || "sale";
+            typeInput.value = item.type || "house";
+            areaInput.value = item.area || "";
+            priceInput.value = item.price ?? "";
+            sizeInput.value = item.size ?? "";
+            roomsInput.value = item.rooms ?? "";
+            imageInput.value = item.image || "";
+            imageDeleteUrlInput.value = item.imageDeleteUrl || "";
+            descriptionInput.value = item.description || "";
+            hiddenInput.checked = Boolean(item.hidden);
+
+            updateImagePreview(item.image || "");
+
+            if (item.lat !== undefined && item.lng !== undefined && item.lat !== "" && item.lng !== "") {
+                setLocationMarker(item.lat, item.lng, true);
+            } else {
+                clearLocationSelection();
+            }
+
+            formHeading.textContent = "تعديل العقار";
+            savePropertyBtn.textContent = "تحديث العقار";
+            cancelEditBtn.style.display = "inline-flex";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        imageFileInput.addEventListener("change", () => {
+            const file = imageFileInput.files[0];
+            revokeSelectedPreview();
+
+            if (!file) {
+                imageFileName.textContent = "لم يتم اختيار صورة جديدة";
+                updateImagePreview(imageInput.value.trim());
+                return;
+            }
+
+            if (file.size > 32 * 1024 * 1024) {
+                showStatus(propertyStatus, "حجم الصورة كبير جداً. الحد الأقصى هو 32 ميجابايت.", "error");
+                imageFileInput.value = "";
+                return;
+            }
+
+            imageFileName.textContent = file.name;
+            selectedPreviewUrl = URL.createObjectURL(file);
+            updateImagePreview(selectedPreviewUrl);
+        });
+
+        imageInput.addEventListener("input", () => {
+            if (!imageFileInput.files.length) {
+                updateImagePreview(imageInput.value.trim());
+            }
+        });
+
+        clearImageBtn.addEventListener("click", clearImageSelection);
+
+        async function uploadImageToImgBB(file) {
+            if (!IMGBB_API_KEY || IMGBB_API_KEY === "ضع_مفتاح_IMGBB_هنا") {
+                throw new Error("أضف مفتاح IMGBB_API_KEY أولاً داخل ملف admin.html.");
+            }
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            const response = await fetch(
+                `https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+            if (!response.ok || !result.success || !result.data?.url) {
+                throw new Error("فشل رفع الصورة إلى ImgBB. تأكد من صحة المفتاح وحاول مرة أخرى.");
+            }
+
+            return {
+                url: result.data.url,
+                deleteUrl: result.data.delete_url || ""
+            };
+        }
+
+        function renderList() {
+            countEl.textContent = allProperties.length;
+            listContainer.replaceChildren();
+
+            if (!allProperties.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "لا توجد عقارات مسجّلة بعد. أضف أول عقار من النموذج بالأعلى.";
+                listContainer.appendChild(empty);
+                return;
+            }
+
+            allProperties.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "property-item";
+
+                const main = document.createElement("div");
+                main.className = "property-main";
+
+                if (item.image) {
+                    const thumb = document.createElement("img");
+                    thumb.className = "property-thumb";
+                    thumb.src = item.image;
+                    thumb.alt = item.title || "صورة العقار";
+                    thumb.onerror = () => {
+                        thumb.style.display = "none";
+                    };
+                    main.appendChild(thumb);
+                } else {
+                    const thumb = document.createElement("div");
+                    thumb.className = "property-thumb placeholder";
+                    thumb.textContent = "بدون صورة";
+                    main.appendChild(thumb);
+                }
+
+                const info = document.createElement("div");
+                info.className = "property-info";
+
+                const title = document.createElement("h3");
+                title.textContent = item.title || "بدون عنوان";
+
+                const meta = document.createElement("div");
+                meta.className = "meta";
+
+                const badge = document.createElement("span");
+                badge.className = `badge ${item.hidden ? "badge-hidden" : "badge-visible"}`;
+                badge.textContent = item.hidden ? "مخفي عن الزوار" : "ظاهر للزوار";
+
+                const purposeText = document.createElement("span");
+                purposeText.textContent = item.purpose === "sale" ? "للبيع" : "للإيجار";
+
+                const typeText = document.createElement("span");
+                typeText.textContent = propertyTypes[item.type] || "عقار";
+
+                const areaText = document.createElement("span");
+                areaText.textContent = `📍 ${item.area || "الموصل"}`;
+
+                const priceText = document.createElement("span");
+                priceText.textContent = formatPrice(item.price);
+
+                meta.append(badge, purposeText, typeText, areaText, priceText);
+
+                if (item.lat && item.lng) {
+                    const mapFlag = document.createElement("span");
+                    mapFlag.textContent = "🗺️ محدد على الخريطة";
+                    meta.appendChild(mapFlag);
+                }
+
+                info.append(title, meta);
+                main.appendChild(info);
+
+                const actions = document.createElement("div");
+                actions.className = "property-actions";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-secondary";
+                editBtn.textContent = "تعديل";
+                editBtn.onclick = () => fillFormForEdit(item);
+
+                const toggleBtn = document.createElement("button");
+                toggleBtn.type = "button";
+                toggleBtn.className = "btn btn-toggle";
+                toggleBtn.textContent = item.hidden ? "إظهار" : "إخفاء";
+                toggleBtn.onclick = async () => {
+                    try {
+                        await updateDoc(doc(db, "properties", item.id), {
+                            hidden: !item.hidden,
+                            updatedAt: serverTimestamp()
+                        });
+                        await loadProperties();
+                    } catch (err) {
+                        console.error(err);
+                        alert("تعذّر تحديث حالة العقار.");
+                    }
+                };
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "btn btn-danger";
+                deleteBtn.textContent = "حذف";
+                deleteBtn.onclick = async () => {
+                    if (!confirm(`هل أنت متأكد من حذف "${item.title}"؟`)) return;
+                    try {
+                        await deleteDoc(doc(db, "properties", item.id));
+                        if (propertyIdInput.value === item.id) {
+                            resetPropertyForm();
+                        }
+
+                        if (item.imageDeleteUrl) {
+                            listStatus.innerHTML = "";
+                            const msg = document.createTextNode("تم حذف العقار من الموقع. لحذف صورته من ImgBB أيضاً اضغط: ");
+                            const delLink = document.createElement("a");
+                            delLink.href = item.imageDeleteUrl;
+                            delLink.target = "_blank";
+                            delLink.rel = "noopener noreferrer";
+                            delLink.textContent = "فتح رابط حذف الصورة";
+                            listStatus.append(msg, delLink);
+                            listStatus.className = "status-box success";
+                        } else {
+                            showStatus(listStatus, "تم حذف العقار بنجاح.", "success");
+                        }
+
+                        await loadProperties();
+                    } catch (err) {
+                        console.error(err);
+                        alert("تعذّر حذف العقار.");
+                    }
+                };
+
+                actions.append(editBtn, toggleBtn, deleteBtn);
+                card.append(main, actions);
+                listContainer.appendChild(card);
+            });
+        }
+
+        async function loadSettings() {
+            try {
+                const snap = await getDoc(doc(db, "settings", "general"));
+                if (snap.exists()) {
+                    whatsappInput.value = snap.data().whatsappNumber || "";
+                }
+            } catch (err) {
+                console.error("Load settings error:", err);
+            }
+        }
+
+        async function loadProperties() {
+            try {
+                const snap = await getDocs(collection(db, "properties"));
+                const items = [];
+                snap.forEach(docSnap => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                items.sort((a, b) => {
+                    const tA = a.createdAt?.seconds || 0;
+                    const tB = b.createdAt?.seconds || 0;
+                    return tB - tA;
+                });
+                allProperties = items;
+                renderList();
+            } catch (err) {
+                console.error("Load properties error:", err);
+                listContainer.innerHTML = `<div class="empty">حدث خطأ أثناء تحميل العقارات.</div>`;
+            }
+        }
+
+        settingsForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            saveSettingsBtn.disabled = true;
+            try {
+                await setDoc(
+                    doc(db, "settings", "general"),
+                    {
+                        whatsappNumber: whatsappInput.value.trim(),
+                        updatedAt: serverTimestamp()
+                    },
+                    { merge: true }
+                );
+                showStatus(settingsStatus, "تم حفظ رقم واتساب بنجاح.", "success");
+            } catch (err) {
+                console.error(err);
+                showStatus(settingsStatus, "تعذّر حفظ الرقم. تأكد من الاتصال.", "error");
+            } finally {
+                saveSettingsBtn.disabled = false;
+            }
+        });
+
+        propertyForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            savePropertyBtn.disabled = true;
+
+            const existingId = propertyIdInput.value;
+            let imageUrl = imageInput.value.trim();
+            let imageDeleteUrl = imageDeleteUrlInput.value.trim();
+
+            try {
+                const selectedFile = imageFileInput.files[0];
+                if (selectedFile) {
+                    savePropertyBtn.textContent = "جاري رفع الصورة...";
+                    const uploaded = await uploadImageToImgBB(selectedFile);
+                    imageUrl = uploaded.url;
+                    imageDeleteUrl = uploaded.deleteUrl;
+                }
+
+                savePropertyBtn.textContent = "جاري حفظ البيانات...";
+
+                const payload = {
+                    title: titleInput.value.trim(),
+                    purpose: purposeInput.value,
+                    type: typeInput.value,
+                    area: areaInput.value.trim(),
+                    price: priceInput.value === "" ? "" : Number(priceInput.value),
+                    size: sizeInput.value === "" ? "" : Number(sizeInput.value),
+                    rooms: roomsInput.value === "" ? "" : Number(roomsInput.value),
+                    image: imageUrl,
+                    imageDeleteUrl: imageUrl ? imageDeleteUrl : "",
+                    lat: latInput.value === "" ? "" : Number(latInput.value),
+                    lng: lngInput.value === "" ? "" : Number(lngInput.value),
+                    description: descriptionInput.value.trim(),
+                    hidden: hiddenInput.checked,
+                    updatedAt: serverTimestamp()
+                };
+
+                if (existingId) {
+                    await updateDoc(doc(db, "properties", existingId), payload);
+                    showStatus(propertyStatus, "تم تحديث العقار بنجاح.", "success");
+                } else {
+                    await addDoc(collection(db, "properties"), {
+                        ...payload,
+                        createdAt: serverTimestamp()
+                    });
+                    showStatus(propertyStatus, "تمت إضافة العقار بنجاح.", "success");
+                }
+
+                resetPropertyForm();
+                await loadProperties();
+            } catch (err) {
+                console.error(err);
+                showStatus(propertyStatus, err.message || "حدث خطأ أثناء الحفظ.", "error", false);
+                savePropertyBtn.textContent = existingId ? "تحديث العقار" : "حفظ العقار";
+            } finally {
+                savePropertyBtn.disabled = false;
+            }
+        });
+
+        cancelEditBtn.addEventListener("click", resetPropertyForm);
+
+        logoutBtn.addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "admin-login.html";
+        });
+
+        onAuthStateChanged(auth, async user => {
+            if (!user) {
+                window.location.href = "admin-login.html";
+                return;
+            }
+            adminEmailEl.textContent = user.email || "مدير الموقع";
+            loadingScreen.style.display = "none";
+            initAdminMap();
+            await Promise.all([loadSettings(), loadProperties()]);
+        });
+    </script>
+
+</body>
+</html>

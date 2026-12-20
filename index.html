@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>دكتور عقار | Dr.Aqar - عقارات الموصل</title>
+
+    <meta name="description"
+          content="دكتور عقار، معرض عقاري متخصص في بيع وتأجير العقارات في مدينة الموصل.">
+
+    <meta name="theme-color" content="#09251D">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header class="site-header">
+    <div class="container header-inner">
+
+        <a href="index.html" class="brand">
+            <div class="brand-logo">
+                <span style="font-size:35px;color:#164B38;">⌂</span>
+            </div>
+
+            <div>
+                <div class="brand-name">دكتور عقار</div>
+                <div class="brand-subtitle">DR.AQAR</div>
+            </div>
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html" class="active">الرئيسية</a>
+            <a href="#properties">العقارات</a>
+            <a href="#categories">التصنيفات</a>
+            <a href="map.html">الخريطة</a>
+            <a href="#contact">تواصل معنا</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="admin-login.html" class="btn btn-outline">
+                دخول الإدارة
+            </a>
+        </div>
+
+    </div>
+</header>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                بوابتك العقارية في مدينة الموصل
+            </span>
+
+            <h1>
+                اعثر على عقارك
+                <span>المثالي</span>
+                بكل سهولة
+            </h1>
+
+            <p>
+                نساعدك في العثور على العقار المناسب لك،
+                سواء كنت تبحث عن منزل أو شقة أو أرض أو محل
+                للبيع أو الإيجار في مدينة الموصل.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="#properties" class="btn btn-gold">
+                    اكتشف العقارات
+                </a>
+
+                <a href="map.html" class="btn btn-outline"
+                   style="color:white;border-color:white;">
+                    استكشف الخريطة
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= SEARCH ================= -->
+
+<section class="container">
+
+    <div class="search-panel">
+
+        <div class="section-heading">
+            <h2 style="font-size:21px;">ابحث عن عقارك</h2>
+            <p>حدد مواصفات العقار الذي تبحث عنه في الموصل.</p>
+        </div>
+
+        <form id="property-search-form">
+
+            <div class="search-grid">
+
+                <div class="form-group">
+                    <label for="search-purpose">الغرض</label>
+
+                    <select class="form-control" id="search-purpose">
+                        <option value="">البيع والإيجار</option>
+                        <option value="sale">للبيع</option>
+                        <option value="rent">للإيجار</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="search-type">نوع العقار</label>
+
+                    <select class="form-control" id="search-type">
+                        <option value="">جميع الأنواع</option>
+                        <option value="house">بيت</option>
+                        <option value="apartment">شقة</option>
+                        <option value="land">أرض</option>
+                        <option value="shop">محل</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="search-area">المنطقة</label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="search-area"
+                        placeholder="اكتب اسم المنطقة..."
+                        autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>&nbsp;</label>
+
+                    <button type="submit" class="btn btn-primary"
+                            style="min-height:49px;">
+                        بحث عن العقارات
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+
+<section class="section" id="categories">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <div class="section-tag">اختر ما يناسبك</div>
+
+            <h2>تصفح حسب نوع العقار</h2>
+
+            <p>
+                مجموعة متنوعة من العقارات في مختلف مناطق الموصل.
+            </p>
+
+        </div>
+
+        <div class="category-grid">
+
+            <a href="#properties" class="category-card"
+               data-category="house">
+
+                <div class="category-icon">⌂</div>
+                <h3>المنازل</h3>
+
+            </a>
+
+            <a href="#properties" class="category-card"
+               data-category="apartment">
+
+                <div class="category-icon">▤</div>
+                <h3>الشقق</h3>
+
+            </a>
+
+            <a href="#properties" class="category-card"
+               data-category="land">
+
+                <div class="category-icon">▧</div>
+                <h3>الأراضي</h3>
+
+            </a>
+
+            <a href="#properties" class="category-card"
+               data-category="shop">
+
+                <div class="category-icon">▣</div>
+                <h3>المحلات</h3>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= MAP PROMOTION ================= -->
+
+<section class="section" style="background:#EDF2EE;">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <div class="section-tag">اكتشف مواقع العقارات</div>
+
+            <h2>الموصل بين يديك</h2>
+
+            <p>
+                استكشف مواقع العقارات على الخريطة التفاعلية
+                واختر المنطقة التي تناسبك.
+            </p>
+
+        </div>
+
+        <div class="text-center">
+
+            <a href="map.html" class="btn btn-primary">
+                <span>🗺️</span>
+                افتح الخريطة التفاعلية
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= PROPERTIES ================= -->
+
+<section class="section" id="properties">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="section-tag">عقارات دكتور عقار</div>
+
+            <h2>أحدث العقارات</h2>
+
+            <p>
+                تعرف على العقارات المتاحة للبيع والإيجار.
+            </p>
+
+        </div>
+
+        <div id="property-list" class="property-grid">
+
+            <!-- ستظهر العقارات المنشورة من قاعدة البيانات هنا -->
+
+            <div class="empty-state" style="grid-column:1/-1;">
+
+                <div style="font-size:40px;margin-bottom:10px;">
+                    🏡
+                </div>
+
+                <h3 style="color:#10372A;">
+                    قريباً ستجد عقاراتنا هنا
+                </h3>
+
+                <p>
+                    لم تتم إضافة عقارات منشورة حتى الآن.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ABOUT ================= -->
+
+<section class="section" style="background:white;">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <div class="section-tag">من نحن</div>
+
+            <h2>دكتور عقار – Dr.Aqar</h2>
+
+            <p style="max-width:700px;margin:12px auto;">
+
+                معرض عقاري متخصص في مدينة الموصل،
+                نسعى إلى تسهيل عملية البحث عن العقارات
+                وتوفير تجربة واضحة ومريحة للباحثين عن
+                البيع والشراء والإيجار.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CONTACT ================= -->
+
+<footer class="site-footer" id="contact">
+
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-about">
+
+                <div class="brand">
+
+                    <div class="brand-name" style="color:white;">
+                        دكتور عقار
+                    </div>
+
+                </div>
+
+                <p>
+                    وجهتك العقارية في مدينة الموصل.
+                    نساعدك في الوصول إلى العقار المناسب
+                    بكل سهولة ووضوح.
+                </p>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>روابط الموقع</h3>
+
+                <a href="index.html">الرئيسية</a>
+                <a href="#properties">العقارات</a>
+                <a href="#categories">التصنيفات</a>
+                <a href="map.html">الخريطة</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>التواصل</h3>
+
+                <a href="#" id="whatsapp-link">
+                    واتساب المكتب
+                </a>
+
+                <a href="#contact">
+                    مدينة الموصل – العراق
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            © 2026 Dr.Aqar – جميع الحقوق محفوظة.
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

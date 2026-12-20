@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة | دكتور عقار - Dr.Aqar</title>
+    <meta name="theme-color" content="#09251D">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #1f2933;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .topbar {
+            background: #09251D;
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .topbar-title h1 {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .topbar-title span {
+            font-size: 12px;
+            color: #cbd5d1;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #09251D;
+            color: #ffffff;
+        }
+
+        .btn-light {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2933;
+        }
+
+        .btn-toggle {
+            background: #e6f4ea;
+            color: #164B38;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 14px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(9, 37, 29, 0.06);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #09251D;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #edf2ee;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #10372A;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #164B38;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .settings-row .form-group {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .status-box {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status-box.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-box.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .property-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .property-item {
+            border: 1px solid #e5ebe7;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .property-info {
+            display: grid;
+            gap: 4px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .property-info h3 {
+            font-size: 16px;
+            color: #09251D;
+        }
+
+        .meta {
+            font-size: 13px;
+            color: #4b5563;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge-visible {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-hidden {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 24px 12px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #f3f6f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #09251D;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">جاري التحقق من صلاحية الدخول...</div>
+
+    <header class="topbar">
+        <div class="topbar-title">
+            <h1>لوحة إدارة دكتور عقار</h1>
+            <span id="admin-email">...</span>
+        </div>
+        <div class="topbar-actions">
+            <a href="index.html" class="btn btn-light">عرض الموقع</a>
+            <button type="button" id="logout-btn" class="btn btn-light">تسجيل الخروج</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- إعدادات التواصل -->
+        <section class="card">
+            <h2>إعدادات التواصل (واتساب)</h2>
+            <form id="settings-form" class="settings-row">
+                <div class="form-group">
+                    <label for="whatsapp-input">رقم واتساب المكتب (مع مفتاح العراق 964)</label>
+                    <input type="text" id="whatsapp-input" placeholder="مثال: 9647701234567">
+                </div>
+                <button type="submit" class="btn btn-primary" id="save-settings-btn">حفظ الرقم</button>
+            </form>
+            <div id="settings-status" class="status-box"></div>
+        </section>
+
+        <!-- إضافة / تعديل عقار -->
+        <section class="card">
+            <h2 id="form-heading">إضافة عقار جديد</h2>
+            <form id="property-form">
+                <input type="hidden" id="property-id">
+
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="title">عنوان العقار *</label>
+                        <input type="text" id="title" required placeholder="مثال: بيت حديث 200 متر في حي الزهور">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purpose">الغرض *</label>
+                        <select id="purpose" required>
+                            <option value="sale">للبيع</option>
+                            <option value="rent">للإيجار</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">نوع العقار *</label>
+                        <select id="type" required>
+                            <option value="house">بيت</option>
+                            <option value="apartment">شقة</option>
+                            <option value="land">أرض</option>
+                            <option value="shop">محل</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="area">المنطقة في الموصل *</label>
+                        <input type="text" id="area" required placeholder="مثال: حي الزهور / المثنى / الشرطة">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">السعر (دينار عراقي)</label>
+                        <input type="number" id="price" min="0" placeholder="اتركه فارغاً للسعر عند التواصل">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size">المساحة (م²)</label>
+                        <input type="number" id="size" min="0" placeholder="مثال: 200">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rooms">عدد الغرف</label>
+                        <input type="number" id="rooms" min="0" placeholder="مثال: 4">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="image">رابط الصورة (اختياري)</label>
+                        <input type="url" id="image" placeholder="https://...">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="description">تفاصيل إضافية (اختياري)</label>
+                        <textarea id="description" placeholder="اكتب أي مواصفات إضافية للعقار..."></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="hidden">
+                            إخفاء العقار مؤقتاً عن الزوار
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="save-property-btn">حفظ العقار</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display:none;">إلغاء التعديل</button>
+                </div>
+
+                <div id="property-status" class="status-box"></div>
+            </form>
+        </section>
+
+        <!-- قائمة العقارات -->
+        <section class="card">
+            <h2>العقارات المسجّلة (<span id="properties-count">0</span>)</h2>
+            <div id="admin-property-list" class="property-list">
+                <div class="empty">جاري تحميل العقارات...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module">
+        import { auth, db } from "./js/firebase-config.js";
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        import {
+            collection,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+        const propertyTypes = {
+            house: "بيت",
+            apartment: "شقة",
+            land: "أرض",
+            shop: "محل"
+        };
+
+        const loadingScreen = document.getElementById("loading-screen");
+        const adminEmailEl = document.getElementById("admin-email");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const settingsForm = document.getElementById("settings-form");
+        const whatsappInput = document.getElementById("whatsapp-input");
+        const saveSettingsBtn = document.getElementById("save-settings-btn");
+        const settingsStatus = document.getElementById("settings-status");
+
+        const propertyForm = document.getElementById("property-form");
+        const formHeading = document.getElementById("form-heading");
+        const propertyIdInput = document.getElementById("property-id");
+        const titleInput = document.getElementById("title");
+        const purposeInput = document.getElementById("purpose");
+        const typeInput = document.getElementById("type");
+        const areaInput = document.getElementById("area");
+        const priceInput = document.getElementById("price");
+        const sizeInput = document.getElementById("size");
+        const roomsInput = document.getElementById("rooms");
+        const imageInput = document.getElementById("image");
+        const descriptionInput = document.getElementById("description");
+        const hiddenInput = document.getElementById("hidden");
+        const savePropertyBtn = document.getElementById("save-property-btn");
+        const cancelEditBtn = document.getElementById("cancel-edit-btn");
+        const propertyStatus = document.getElementById("property-status");
+
+        const listContainer = document.getElementById("admin-property-list");
+        const countEl = document.getElementById("properties-count");
+
+        let allProperties = [];
+
+        function showStatus(el, text, type) {
+            el.textContent = text;
+            el.className = `status-box ${type}`;
+            setTimeout(() => {
+                el.className = "status-box";
+            }, 4000);
+        }
+
+        function formatPrice(price) {
+            if (price === undefined || price === null || price === "") {
+                return "السعر عند التواصل";
+            }
+            return `${Number(price).toLocaleString("en-US")} د.ع`;
+        }
+
+        function resetPropertyForm() {
+            propertyForm.reset();
+            propertyIdInput.value = "";
+            formHeading.textContent = "إضافة عقار جديد";
+            savePropertyBtn.textContent = "حفظ العقار";
+            cancelEditBtn.style.display = "none";
+        }
+
+        function fillFormForEdit(item) {
+            propertyIdInput.value = item.id;
+            titleInput.value = item.title || "";
+            purposeInput.value = item.purpose || "sale";
+            typeInput.value = item.type || "house";
+            areaInput.value = item.area || "";
+            priceInput.value = item.price ?? "";
+            sizeInput.value = item.size ?? "";
+            roomsInput.value = item.rooms ?? "";
+            imageInput.value = item.image || "";
+            descriptionInput.value = item.description || "";
+            hiddenInput.checked = Boolean(item.hidden);
+
+            formHeading.textContent = "تعديل العقار";
+            savePropertyBtn.textContent = "تحديث العقار";
+            cancelEditBtn.style.display = "inline-flex";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderList() {
+            countEl.textContent = allProperties.length;
+            listContainer.replaceChildren();
+
+            if (!allProperties.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "لا توجد عقارات مسجّلة بعد. أضف أول عقار من النموذج بالأعلى.";
+                listContainer.appendChild(empty);
+                return;
+            }
+
+            allProperties.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "property-item";
+
+                const info = document.createElement("div");
+                info.className = "property-info";
+
+                const title = document.createElement("h3");
+                title.textContent = item.title || "بدون عنوان";
+
+                const meta = document.createElement("div");
+                meta.className = "meta";
+
+                const badge = document.createElement("span");
+                badge.className = `badge ${item.hidden ? "badge-hidden" : "badge-visible"}`;
+                badge.textContent = item.hidden ? "مخفي عن الزوار" : "ظاهر للزوار";
+
+                const purposeText = document.createElement("span");
+                purposeText.textContent = item.purpose === "sale" ? "للبيع" : "للإيجار";
+
+                const typeText = document.createElement("span");
+                typeText.textContent = propertyTypes[item.type] || "عقار";
+
+                const areaText = document.createElement("span");
+                areaText.textContent = `📍 ${item.area || "الموصل"}`;
+
+                const priceText = document.createElement("span");
+                priceText.textContent = formatPrice(item.price);
+
+                meta.append(badge, purposeText, typeText, areaText, priceText);
+                info.append(title, meta);
+
+                const actions = document.createElement("div");
+                actions.className = "property-actions";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-secondary";
+                editBtn.textContent = "تعديل";
+                editBtn.onclick = () => fillFormForEdit(item);
+
+                const toggleBtn = document.createElement("button");
+                toggleBtn.type = "button";
+                toggleBtn.className = "btn btn-toggle";
+                toggleBtn.textContent = item.hidden ? "إظهار" : "إخفاء";
+                toggleBtn.onclick = async () => {
+                    try {
+                        await updateDoc(doc(db, "properties", item.id), {
+                            hidden: !item.hidden,
+                            updatedAt: serverTimestamp()
+                        });
+                        await loadProperties();
+                    } catch (err) {
+                        console.error(err);
+                        alert("تعذّر تحديث حالة العقار.");
+                    }
+                };
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "btn btn-danger";
+                deleteBtn.textContent = "حذف";
+                deleteBtn.onclick = async () => {
+                    if (!confirm(`هل أنت متأكد من حذف "${item.title}"؟`)) return;
+                    try {
+                        await deleteDoc(doc(db, "properties", item.id));
+                        if (propertyIdInput.value === item.id) {
+                            resetPropertyForm();
+                        }
+                        await loadProperties();
+                    } catch (err) {
+                        console.error(err);
+                        alert("تعذّر حذف العقار.");
+                    }
+                };
+
+                actions.append(editBtn, toggleBtn, deleteBtn);
+                card.append(info, actions);
+                listContainer.appendChild(card);
+            });
+        }
+
+        async function loadSettings() {
+            try {
+                const snap = await getDoc(doc(db, "settings", "general"));
+                if (snap.exists()) {
+                    whatsappInput.value = snap.data().whatsappNumber || "";
+                }
+            } catch (err) {
+                console.error("Load settings error:", err);
+            }
+        }
+
+        async function loadProperties() {
+            try {
+                const snap = await getDocs(collection(db, "properties"));
+                const items = [];
+                snap.forEach(docSnap => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                items.sort((a, b) => {
+                    const tA = a.createdAt?.seconds || 0;
+                    const tB = b.createdAt?.seconds || 0;
+                    return tB - tA;
+                });
+                allProperties = items;
+                renderList();
+            } catch (err) {
+                console.error("Load properties error:", err);
+                listContainer.innerHTML = `<div class="empty">حدث خطأ أثناء تحميل العقارات.</div>`;
+            }
+        }
+
+        settingsForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            saveSettingsBtn.disabled = true;
+            try {
+                await setDoc(
+                    doc(db, "settings", "general"),
+                    {
+                        whatsappNumber: whatsappInput.value.trim(),
+                        updatedAt: serverTimestamp()
+                    },
+                    { merge: true }
+                );
+                showStatus(settingsStatus, "تم حفظ رقم واتساب بنجاح.", "success");
+            } catch (err) {
+                console.error(err);
+                showStatus(settingsStatus, "تعذّر حفظ الرقم. تأكد من الاتصال.", "error");
+            } finally {
+                saveSettingsBtn.disabled = false;
+            }
+        });
+
+        propertyForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            savePropertyBtn.disabled = true;
+
+            const payload = {
+                title: titleInput.value.trim(),
+                purpose: purposeInput.value,
+                type: typeInput.value,
+                area: areaInput.value.trim(),
+                price: priceInput.value === "" ? "" : Number(priceInput.value),
+                size: sizeInput.value === "" ? "" : Number(sizeInput.value),
+                rooms: roomsInput.value === "" ? "" : Number(roomsInput.value),
+                image: imageInput.value.trim(),
+                description: descriptionInput.value.trim(),
+                hidden: hiddenInput.checked,
+                updatedAt: serverTimestamp()
+            };
+
+            const existingId = propertyIdInput.value;
+
+            try {
+                if (existingId) {
+                    await updateDoc(doc(db, "properties", existingId), payload);
+                    showStatus(propertyStatus, "تم تحديث العقار بنجاح.", "success");
+                } else {
+                    await addDoc(collection(db, "properties"), {
+                        ...payload,
+                        createdAt: serverTimestamp()
+                    });
+                    showStatus(propertyStatus, "تمت إضافة العقار بنجاح.", "success");
+                }
+                resetPropertyForm();
+                await loadProperties();
+            } catch (err) {
+                console.error(err);
+                showStatus(propertyStatus, "حدث خطأ أثناء الحفظ.", "error");
+            } finally {
+                savePropertyBtn.disabled = false;
+            }
+        });
+
+        cancelEditBtn.addEventListener("click", resetPropertyForm);
+
+        logoutBtn.addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "admin-login.html";
+        });
+
+        onAuthStateChanged(auth, async user => {
+            if (!user) {
+                window.location.href = "admin-login.html";
+                return;
+            }
+            adminEmailEl.textContent = user.email || "مدير الموقع";
+            loadingScreen.style.display = "none";
+            await Promise.all([loadSettings(), loadProperties()]);
+        });
+    </script>
+
+</body>
+</html>

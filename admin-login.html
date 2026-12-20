@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول الإدارة | دكتور عقار - Dr.Aqar</title>
+    <meta name="theme-color" content="#09251D">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #09251D 0%, #164B38 100%);
+            padding: 20px;
+            color: #1f2933;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 32px 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-badge {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #09251D;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            color: #09251D;
+            margin-bottom: 4px;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #10372A;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #164B38;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: #09251D;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-login:hover {
+            background: #164B38;
+        }
+
+        .btn-login:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #164B38;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="brand">
+            <div class="brand-badge">⌂</div>
+            <h1>دخول إدارة دكتور عقار</h1>
+            <p>مخصص لفريق مكتب Dr.Aqar فقط</p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <input type="email" id="email" placeholder="example@gmail.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" id="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn-login" id="login-btn">
+                تسجيل الدخول
+            </button>
+
+            <div id="status-message" class="message"></div>
+        </form>
+
+        <a href="index.html" class="back-link">← العودة إلى الموقع الرئيسي</a>
+    </div>
+
+    <script type="module">
+        import { auth } from "./js/firebase-config.js";
+        import {
+            signInWithEmailAndPassword,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+        const form = document.getElementById("login-form");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const loginBtn = document.getElementById("login-btn");
+        const statusMsg = document.getElementById("status-message");
+
+        function showMessage(text, type) {
+            statusMsg.textContent = text;
+            statusMsg.className = `message ${type}`;
+        }
+
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                window.location.href = "admin.html";
+            }
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "جاري التحقق...";
+            statusMsg.className = "message";
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showMessage("تم تسجيل الدخول بنجاح! جاري تحويلك...", "success");
+                setTimeout(() => {
+                    window.location.href = "admin.html";
+                }, 600);
+            } catch (error) {
+                console.error("Login error:", error);
+                loginBtn.disabled = false;
+                loginBtn.textContent = "تسجيل الدخول";
+
+                if (
+                    error.code === "auth/invalid-credential" ||
+                    error.code === "auth/wrong-password" ||
+                    error.code === "auth/user-not-found"
+                ) {
+                    showMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة.", "error");
+                } else if (error.code === "auth/too-many-requests") {
+                    showMessage("محاولات كثيرة خاطئة. انتظر قليلاً ثم حاول مجدداً.", "error");
+                } else {
+                    showMessage("حدث خطأ أثناء تسجيل الدخول. تأكد من الاتصال بالإنترنت.", "error");
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
